@@ -6,8 +6,15 @@ using UnityEditor;
 #endif
 using Object = UnityEngine.Object;
 
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
+
 namespace BrunoMikoski.Pooling
 {
+    #if UNITY_6000_5_OR_NEWER
+    [NoAutoStaticsCleanup]
+    #endif
     public static class SimplePool
     {
         private const int INITIAL_POOL_MEMBER_DICTIONARY_SIZE = 512;
@@ -45,7 +52,7 @@ namespace BrunoMikoski.Pooling
         {
             if (initialized)
                 return;
-            
+
             initialized = true;
 
             prefabIDToPool = new Dictionary<EntityId, Pool>();
@@ -233,7 +240,7 @@ namespace BrunoMikoski.Pooling
             return instance;
         }
 #endif
-        
+
         public static void DespawnAllMembers(GameObject root)
         {
             PoolMember[] childrens = root.GetComponentsInChildren<PoolMember>(true);
@@ -314,7 +321,7 @@ namespace BrunoMikoski.Pooling
         {
             Preload(component.gameObject, quantity, targetScene, allowDestroying);
         }
-        
+
         public static Pool Preload(GameObject prefab, int? quantity = null, Scene? targetScene = null, bool
             allowDestroying = false)
         {
@@ -341,7 +348,7 @@ namespace BrunoMikoski.Pooling
         public static void UnregisterPoolMember(PoolMember poolMember)
         {
             instanceToPoolMember.Remove(poolMember.EntityId);
-            
+
             if (poolMember.Pool != null)
                 poolMember.Pool.UnregisterMember(poolMember);
         }
@@ -371,7 +378,7 @@ namespace BrunoMikoski.Pooling
             return instanceToPoolMember.TryGetValue(gameObject.GetEntityId(), out poolMember);
         }
 
-        
+
         public static bool HasPoolForItem(GameObject targetGameObject)
         {
             return prefabIDToPool.TryGetValue(targetGameObject.GetEntityId(), out _);
@@ -381,7 +388,7 @@ namespace BrunoMikoski.Pooling
         {
             return prefabIDToPool.TryGetValue(targetGameObject.GetEntityId(), out pool);
         }
-        
+
         public static bool HasPoolForItem<T>(T targetComponent) where T: Component
         {
             return prefabIDToPool.TryGetValue(targetComponent.gameObject.GetEntityId(), out _);

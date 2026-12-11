@@ -1,8 +1,15 @@
 ﻿using UnityEngine;
 using UnityEngine.Scripting;
 
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
+
 namespace BrunoMikoski.Pooling
 {
+    #if UNITY_6000_5_OR_NEWER
+    [NoAutoStaticsCleanup]
+    #endif
     [Preserve]
     public class ResourceScriptableObjectSingleton<T> : ScriptableObject where T: ScriptableObject
     {
@@ -32,7 +39,7 @@ namespace BrunoMikoski.Pooling
                 UnityEditor.AssetDatabase.SaveAssets();
                 UnityEditor.AssetDatabase.Refresh();
                 return resultInstance;
-#endif         
+#endif
             }
 
             return resultInstance;
@@ -55,7 +62,7 @@ namespace BrunoMikoski.Pooling
 
 #if UNITY_EDITOR
             string[] assets = UnityEditor.AssetDatabase.FindAssets($"t:{typeof(TInstance).Name}");
-            
+
             string guid = "";
 
             if (assets.Length > 0)
@@ -76,6 +83,6 @@ namespace BrunoMikoski.Pooling
             result = null;
             return false;
         }
-        
+
     }
 }
